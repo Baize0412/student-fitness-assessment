@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 学生基础信息
+model Student {
+  id          String   @id @default(uuid())
+  studentNo   String   @unique        // 学号
+  name        String                  // 姓名
+  gender      Gender                  // 性别
+  birthDate   DateTime                // 出生日期
+  grade       String                  // 年级
+  class       String                  // 班级
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联体测记录
+  assessments Assessment[]
+  
+  @@index([grade, class])
+  @@index([gender])
+}
+
+// 性别枚举
+enum Gender {
+  MALE
+  FEMALE
+}
+
+// 体测记录
+model Assessment {
+  id                String   @id @default(uuid())
+  studentId         String
+  semester          String                  // 学期（如 2024-1）
+  testDate          DateTime                // 测试日期
+  
+  // 体测项目
+  height            Float                   // 身高 (cm)
+  weight            Float                   // 体重 (kg)
+  vitalCapacity     Float?                  // 肺活量 (ml)
+  standingJump      Float?                  // 立定跳远 (cm)
+  pullUps           Int?                    // 引体向上（男）
+  sitUps            Int?                    // 仰卧起坐（女）
+  run50m            Float?                  // 50米跑 (秒)
+  run800m           Float?                  // 800米跑（女）(秒)
+  run1000m          Float?                  // 1000米跑（男）(秒)
+  sitAndReach       Float?                  // 坐位体前屈 (cm)
+  
+  // 计算字段
+  bmi               Float                   // BMI
+  bmiCategory       BMICategory             // BMI 分类
+  totalScore        Float                   // 总分
+  grade             ScoreGrade              // 等级
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联学生
+  student           Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  
+  @@index([studentId])
+  @@index([semester])
+  @@index([testDate])
+  @@index([grade])
+  @@index([bmiCategory])
+  @@index([studentId, semester])
+}
+
+// BMI 分类
+enum BMICategory {
+  UNDERWEIGHT    // 偏瘦
+  NORMAL         // 正常
+  OVERWEIGHT     // 超重
+  OBESE          // 肥胖
+}
+
+// 评分等级
+enum ScoreGrade {
+  EXCELLENT      // 优秀
+  GOOD           // 良好
+  PASS           // 及格
+  FAIL           // 不及格
+}
+
+// 系统设置
+model Settings {
+  id                    String   @id @default(uuid())
+  schoolName            String   @default("学校名称")           // 学校名称
+  academicYear          String   @default("2024-2025")        // 学年
+  semester              String   @default("秋季")              // 学期
+  scoringStandardVersion String  @default("2014版")           // 评分标准版本
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}

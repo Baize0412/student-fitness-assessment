@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家体质健康数据评测系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e88e5',
+                        secondary: '#64b5f6',
+                        accent: '#4caf50',
+                        warning: '#ff9800',
+                        danger: '#f44336',
+                        light: '#e3f2fd',
+                        dark: '#0d47a1'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-all {
+                transition-property: all;
+                transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+                transition-duration: 300ms;
+            }
+            .shadow-card {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .bg-gradient-blue {
+                background: linear-gradient(135deg, #1e88e5 0%, #64b5f6 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 侧边导航栏 -->
+        <aside class="w-64 bg-gradient-blue text-white hidden md:block">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold">体质健康评测</h1>
+                <p class="text-sm opacity-80 mt-1">国家学生体质健康标准</p>
+            </div>
+            <nav class="mt-6">
+                <ul>
+                    <li>
+                        <a href="#dashboard" class="flex items-center px-6 py-3 text-white bg-white bg-opacity-20">
+                            <i class="fa fa-dashboard w-5 h-5 mr-3"></i>
+                            <span>数据仪表盘</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#data-entry" class="flex items-center px-6 py-3 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fa fa-pencil-square-o w-5 h-5 mr-3"></i>
+                            <span>数据录入</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#analysis" class="flex items-center px-6 py-3 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fa fa-bar-chart w-5 h-5 mr-3"></i>
+                            <span>数据分析</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#reports" class="flex items-center px-6 py-3 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fa fa-file-text-o w-5 h-5 mr-3"></i>
+                            <span>报告生成</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings" class="flex items-center px-6 py-3 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fa fa-cog w-5 h-5 mr-3"></i>
+                            <span>系统设置</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="absolute bottom-0 w-64 p-6">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-white bg-opacity-30 flex items-center justify-center">
+                        <i class="fa fa-user text-white"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium">体育教师</p>
+                        <p class="text-xs opacity-70">管理员</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 移动端导航栏 -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 md:hidden">
+            <div class="flex justify-around">
+                <a href="#dashboard" class="flex flex-col items-center py-2 text-primary">
+                    <i class="fa fa-dashboard text-lg"></i>
+                    <span class="text-xs mt-1">仪表盘</span>
+                </a>
+                <a href="#data-entry" class="flex flex-col items-center py-2 text-gray-500">
+                    <i class="fa fa-pencil-square-o text-lg"></i>
+                    <span class="text-xs mt-1">录入</span>
+                </a>
+                <a href="#analysis" class="flex flex-col items-center py-2 text-gray-500">
+                    <i class="fa fa-bar-chart text-lg"></i>
+                    <span class="text-xs mt-1">分析</span>
+                </a>
+                <a href="#reports" class="flex flex-col items-center py-2 text-gray-500">
+                    <i class="fa fa-file-text-o text-lg"></i>
+                    <span class="text-xs mt-1">报告</span>
+                </a>
+                <a href="#settings" class="flex flex-col items-center py-2 text-gray-500">
+                    <i class="fa fa-cog text-lg"></i>
+                    <span class="text-xs mt-1">设置</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <main class="flex-1 overflow-y-auto bg-gray-50 pb-16 md:pb-0">
+            <!-- 顶部导航栏 -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <div class="flex items-center md:hidden">
+                        <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i class="fa fa-bars text-xl"></i>
+                        </button>
+                        <h1 class="text-lg font-semibold ml-3 text-gray-800">体质健康评测</h1>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <i class="fa fa-search text-gray-400"></i>
+                            </span>
+                            <input type="text" placeholder="搜索学生..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none md:hidden">
+                            <i class="fa fa-search text-xl"></i>
+                        </button>
+                        <button type="button" class="ml-4 text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i class="fa fa-bell text-xl"></i>
+                        </button>
+                        <button type="button" class="ml-4 text-gray-500 hover:text-gray-700 focus:outline-none md:hidden">
+                            <i class="fa fa-user text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 页面内容 -->
+            <div class="container mx-auto px-4 py-6">
+                <!-- 仪表盘页面 -->
+                <div id="dashboard-page" class="page active">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">数据仪表盘</h2>
+                        <p class="text-gray-600">查看学生体质健康数据概览</p>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-blue-100 text-primary">
+                                    <i class="fa fa-users text-xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">总学生数</p>
+                                    <p class="text-2xl font-semibold text-gray-800">1,248</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-green-500 text-sm font-medium">
+                                        <i class="fa fa-arrow-up mr-1"></i>4.75%
+                                    </span>
+                                    <span class="text-gray-500 text-sm ml-2">较上月</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-green-100 text-accent">
+                                    <i class="fa fa-heartbeat text-xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">优秀率</p>
+                                    <p class="text-2xl font-semibold text-gray-800">28.5%</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-green-500 text-sm font-medium">
+                                        <i class="fa fa-arrow-up mr-1"></i>2.1%
+                                    </span>
+                                    <span class="text-gray-500 text-sm ml-2">较上学期</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-yellow-100 text-warning">
+                                    <i class="fa fa-exclamation-triangle text-xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">需改善</p>
+                                    <p class="text-2xl font-semibold text-gray-800">156</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-red-500 text-sm font-medium">
+                                        <i class="fa fa-arrow-up mr-1"></i>1.3%
+                                    </span>
+                                    <span class="text-gray-500 text-sm ml-2">较上学期</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-red-100 text-danger">
+                                    <i class="fa fa-balance-scale text-xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">肥胖率</p>
+                                    <p class="text-2xl font-semibold text-gray-800">12.8%</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-green-500 text-sm font-medium">
+                                        <i class="fa fa-arrow-down mr-1"></i>0.7%
+                                    </span>
+                                    <span class="text-gray-500 text-sm ml-2">较上学期</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 图表区域 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">体质健康评分分布</h3>
+                            <div class="h-80">
+                                <canvas id="scoreDistributionChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">各项指标完成情况</h3>
+                            <div class="h-80">
+                                <canvas id="indicatorCompletionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">体质健康趋势</h3>
+                            <div class="h-80">
+                                <canvas id="healthTrendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">BMI分布情况</h3>
+                            <div class="h-80">
+                                <canvas id="bmiDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据录入页面 -->
+                <div id="data-entry-page" class="page hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">数据录入</h2>
+                        <p class="text-gray-600">录入学生体质健康测试数据</p>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+                        <div class="flex flex-wrap items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">学生基本信息</h3>
+                            <div class="flex space-x-2">
+                                <button type="button" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <i class="fa fa-upload mr-2"></i>批量导入
+                                </button>
+                                <button type="button" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                                    <i class="fa fa-plus mr-2"></i>添加学生
+                                </button>
+                            </div>
+                        </div>
+
+                        <form id="student-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div>
+                                <label for="student-id" class="block text-sm font-medium text-gray-700 mb-1">学生ID</label>
+                                <input type="text" id="student-id" name="studentId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入学生ID">
+                            </div>
+
+                            <div>
+                                <label for="student-name" class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                                <input type="text" id="student-name" name="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入学生姓名">
+                            </div>
+
+                            <div>
+                                <label for="student-gender" class="block text-sm font-medium text-gray-700 mb-1">性别</label>
+                                <select id="student-gender" name="gender" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">请选择性别</option>
+                                    <option value="male">男</option>
+                                    <option value="female">女</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="student-grade" class="block text-sm font-medium text-gray-700 mb-1">年级</label>
+                                <select id="student-grade" name="grade" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">请选择年级</option>
+                                    <option value="1">一年级</option>
+                                    <option value="2">二年级</option>
+                                    <option value="3">三年级</option>
+                                    <option value="4">四年级</option>
+                                    <option value="5">五年级</option>
+                                    <option value="6">六年级</option>
+                                    <option value="7">初一</option>
+                                    <option value="8">初二</option>
+                                    <option value="9">初三</option>
+                                    <option value="10">高一</option>
+                                    <option value="11">高二</option>
+                                    <option value="12">高三</option>
+                                    <option value="13">大一</option>
+                                    <option value="14">大二</option>
+                                    <option value="15">大三</option>
+                                    <option value="16">大四</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="student-class" class="block text-sm font-medium text-gray-700 mb-1">班级</label>
+                                <input type="text" id="student-class" name="class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入班级">
+                            </div>
+
+                            <div>
+                                <label for="student-birthdate" class="block text-sm font-medium text-gray-700 mb-1">出生日期</label>
+                                <input type="date" id="student-birthdate" name="birthDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-6">体质健康测试数据</h3>
+
+                        <form id="fitness-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div>
+                                <label for="test-date" class="block text-sm font-medium text-gray-700 mb-1">测试日期</label>
+                                <input type="date" id="test-date" name="testDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <div>
+                                <label for="height" class="block text-sm font-medium text-gray-700 mb-1">身高 (cm)</label>
+                                <input type="number" id="height" name="height" step="0.1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入身高">
+                            </div>
+
+                            <div>
+                                <label for="weight" class="block text-sm font-medium text-gray-700 mb-1">体重 (kg)</label>
+                                <input type="number" id="weight" name="weight" step="0.1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入体重">
+                            </div>
+
+                            <div>
+                                <label for="vital-capacity" class="block text-sm font-medium text-gray-700 mb-1">肺活量 (ml)</label>
+                                <input type="number" id="vital-capacity" name="vitalCapacity" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入肺活量">
+                            </div>
+
+                            <div>
+                                <label for="fifty-meter-run" class="block text-sm font-medium text-gray-700 mb-1">50米跑 (秒)</label>
+                                <input type="number" id="fifty-meter-run" name="fiftyMeterRun" step="0.1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入50米跑成绩">
+                            </div>
+
+                            <div>
+                                <label for="standing-long-jump" class="block text-sm font-medium text-gray-700 mb-1">立定跳远 (cm)</label>
+                                <input type="number" id="standing-long-jump" name="standingLongJump" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入立定跳远成绩">
+                            </div>
+
+                            <div>
+                                <label for="sit-and-reach" class="block text-sm font-medium text-gray-700 mb-1">坐位体前屈 (cm)</label>
+                                <input type="number" id="sit-and-reach" name="sitAndReach" step="0.1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入坐位体前屈成绩">
+                            </div>
+
+                            <div id="male-specific">
+                                <label for="pull-ups" class="block text-sm font-medium text-gray-700 mb-1">引体向上 (次)</label>
+                                <input type="number" id="pull-ups" name="pullUps" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入引体向上次数">
+                            </div>
+
+                            <div id="female-specific" class="hidden">
+                                <label for="sit-ups" class="block text-sm font-medium text-gray-700 mb-1">一分钟仰卧起坐 (次)</label>
+                                <input type="number" id="sit-ups" name="sitUps" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入仰卧起坐次数">
+                            </div>
+
+                            <div id="male-running">
+                                <label for="endurance-run-male" class="block text-sm font-medium text-gray-700 mb-1">1000米跑 (分:秒)</label>
+                                <input type="text" id="endurance-run-male" name="enduranceRunMale" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如: 4:30">
+                            </div>
+
+                            <div id="female-running" class="hidden">
+                                <label for="endurance-run-female" class="block text-sm font-medium text-gray-700 mb-1">800米跑 (分:秒)</label>
+                                <input type="text" id="endurance-run-female" name="enduranceRunFemale" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如: 4:00">
+                            </div>
+                        </form>
+
+                        <div class="mt-8 flex justify-end space-x-4">
+                            <button type="button" class="px-6 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                重置
+                            </button>
+                            <button type="button" id="save-data" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                                保存数据
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据分析页面 -->
+                <div id="analysis-page" class="page hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">数据分析</h2>
+                        <p class="text-gray-600">分析学生体质健康测试数据</p>
+                    </div>
+
+                    <!-- 筛选器 -->
+                    <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                            <div>
+                                <label for="filter-grade" class="block text-sm font-medium text-gray-700 mb-1">年级</label>
+                                <select id="filter-grade" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">全部年级</option>
+                                    <option value="1">一年级</option>
+                                    <option value="2">二年级</option>
+                                    <option value="3">三年级</option>
+                                    <option value="4">四年级</option>
+                                    <option value="5">五年级</option>
+                                    <option value="6">六年级</option>
+                                    <option value="7">初一</option>
+                                    <option value="8">初二</option>
+                                    <option value="9">初三</option>
+                                    <option value="10">高一</option>
+                                    <option value="11">高二</option>
+                                    <option value="12">高三</option>
+                                    <option value="13">大一</option>
+                                    <option value="14">大二</option>
+                                    <option value="15">大三</option>
+                                    <option value="16">大四</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="filter-class" class="block text-sm font-medium text-gray-700 mb-1">班级</label>
+                                <select id="filter-class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">全部班级</option>
+                                    <option value="1">1班</option>
+                                    <option value="2">2班</option>
+                                    <option value="3">3班</option>
+                                    <option value="4">4班</option>
+                                    <option value="5">5班</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="filter-gender" class="block text-sm font-medium text-gray-700 mb-1">性别</label>
+                                <select id="filter-gender" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">全部性别</option>
+                                    <option value="male">男</option>
+                                    <option value="female">女</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="filter-test-date-start" class="block text-sm font-medium text-gray-700 mb-1">测试开始日期</label>
+                                <input type="date" id="filter-test-date-start" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <div>
+                                <label for="filter-test-date-end" class="block text-sm font-medium text-gray-700 mb-1">测试结束日期</label>
+                                <input type="date" id="filter-test-date-end" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex justify-end">
+                            <button type="button" id="apply-filters" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                                应用筛选
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 分析结果 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">各项指标平均分</h3>
+                            <div class="h-80">
+                                <canvas id="averageScoresChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">性别分布</h3>
+                            <div class="h-80">
+                                <canvas id="genderDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">BMI分类</h3>
+                            <div class="h-80">
+                                <canvas id="bmiCategoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">评分等级分布</h3>
+                            <div class="h-80">
+                                <canvas id="gradeDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI分析建议 -->
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="p-2 rounded-full bg-blue-100 text-primary">
+                                <i class="fa fa-lightbulb-o text-xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 ml-3">AI智能分析与建议</h3>
+                        </div>
+
+                        <div class="border-l-4 border-primary pl-4 py-2 bg-blue-50 mb-4">
+                            <p class="text-gray-700">根据当前数据分析，该群体学生的体质健康状况整体良好，但存在以下需要关注的问题：</p>
+                        </div>
+
+                        <ul class="list-disc pl-6 space-y-2 text-gray-700 mb-4">
+                            <li>肺活量指标普遍偏低，建议增加有氧运动训练，如跑步、游泳等。</li>
+                            <li>坐位体前屈成绩不理想，反映学生柔韧性较差，建议增加拉伸训练。</li>
+                            <li>超重和肥胖学生比例较上学期有所增加，需要加强饮食指导和运动干预。</li>
+                            <li>高年级学生的耐力跑成绩呈下降趋势，建议增加中长跑训练。</li>
+                        </ul>
+
+                        <div class="bg-green-50 border-l-4 border-accent pl-4 py-2">
+                            <p class="text-gray-700 font-medium">改善建议：</p>
+                            <p class="text-gray-700">1. 针对肺活量和耐力指标，建议每周增加2-3次有氧运动，每次30分钟以上。</p>
+                            <p class="text-gray-700">2. 每天安排10-15分钟的柔韧性练习，如瑜伽、普拉提等。</p>
+                            <p class="text-gray-700">3. 开设健康饮食讲座，指导学生合理膳食。</p>
+                            <p class="text-gray-700">4. 建立学生体质健康档案，定期跟踪监测，制定个性化改善计划。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 报告生成页面 -->
+                <div id="reports-page" class="page hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">报告生成</h2>
+                        <p class="text-gray-600">生成学生体质健康测试报告</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-white rounded-lg shadow-card p-6 hover:shadow-lg transition-all cursor-pointer">
+                            <div class="flex items-center justify-center h-32 bg-blue-50 rounded-lg mb-4">
+                                <i class="fa fa-user-circle-o text-6xl text-primary"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 text-center mb-2">个人报告</h3>
+                            <p class="text-gray-600 text-center text-sm">生成单个学生的体质健康测试报告，包含各项指标得分、等级和改进建议。</p>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6 hover:shadow-lg transition-all cursor-pointer">
+                            <div class="flex items-center justify-center h-32 bg-blue-50 rounded-lg mb-4">
+                                <i class="fa fa-users text-6xl text-primary"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 text-center mb-2">班级报告</h3>
+                            <p class="text-gray-600 text-center text-sm">生成班级整体的体质健康测试报告，包含各项指标统计、分布和对比分析。</p>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6 hover:shadow-lg transition-all cursor-pointer">
+                            <div class="flex items-center justify-center h-32 bg-blue-50 rounded-lg mb-4">
+                                <i class="fa fa-graduation-cap text-6xl text-primary"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 text-center mb-2">年级报告</h3>
+                            <p class="text-gray-600 text-center text-sm">生成年级整体的体质健康测试报告，包含各项指标统计、分布和趋势分析。</p>
+                        </div>
+                    </div>
+
+                    <!-- 报告配置 -->
+                    <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">报告配置</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="report-type" class="block text-sm font-medium text-gray-700 mb-1">报告类型</label>
+                                <select id="report-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="individual">个人报告</option>
+                                    <option value="class">班级报告</option>
+                                    <option value="grade">年级报告</option>
+                                </select>
+                            </div>
+
+                            <div id="student-select-container">
+                                <label for="report-student" class="block text-sm font-medium text-gray-700 mb-1">选择学生</label>
+                                <select id="report-student" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">请选择学生</option>
+                                    <option value="1">张三</option>
+                                    <option value="2">李四</option>
+                                    <option value="3">王五</option>
+                                </select>
+                            </div>
+
+                            <div id="class-select-container" class="hidden">
+                                <label for="report-class" class="block text-sm font-medium text-gray-700 mb-1">选择班级</label>
+                                <select id="report-class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">请选择班级</option>
+                                    <option value="1">1班</option>
+                                    <option value="2">2班</option>
+                                    <option value="3">3班</option>
+                                </select>
+                            </div>
+
+                            <div id="grade-select-container" class="hidden">
+                                <label for="report-grade" class="block text-sm font-medium text-gray-700 mb-1">选择年级</label>
+                                <select id="report-grade" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">请选择年级</option>
+                                    <option value="1">一年级</option>
+                                    <option value="2">二年级</option>
+                                    <option value="3">三年级</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="report-test-date" class="block text-sm font-medium text-gray-700 mb-1">测试日期</label>
+                                <select id="report-test-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">请选择测试日期</option>
+                                    <option value="2024-09-15">2024-09-15</option>
+                                    <option value="2024-04-20">2024-04-20</option>
+                                    <option value="2023-10-10">2023-10-10</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="report-format" class="block text-sm font-medium text-gray-700 mb-1">报告格式</label>
+                                <select id="report-format" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="pdf">PDF</option>
+                                    <option value="excel">Excel</option>
+                                    <option value="print">打印</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">报告内容</label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="include-summary" name="include-summary" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                    <label for="include-summary" class="ml-2 text-sm text-gray-700">总体概况</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="include-details" name="include-details" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                    <label for="include-details" class="ml-2 text-sm text-gray-700">详细数据</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="include-charts" name="include-charts" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                    <label for="include-charts" class="ml-2 text-sm text-gray-700">图表分析</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="include-comparison" name="include-comparison" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                    <label for="include-comparison" class="ml-2 text-sm text-gray-700">对比分析</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="include-recommendations" name="include-recommendations" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                    <label for="include-recommendations" class="ml-2 text-sm text-gray-700">改进建议</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="include-history" name="include-history" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                                    <label for="include-history" class="ml-2 text-sm text-gray-700">历史数据</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex justify-end">
+                            <button type="button" id="generate-report" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                                生成报告
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 报告预览 -->
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">报告预览</h3>
+
+                        <div class="border border-gray-200 rounded-lg p-6">
+                            <div class="text-center mb-6">
+                                <h2 class="text-2xl font-bold text-gray-800">学生体质健康测试报告</h2>
+                                <p class="text-gray-600">2024年秋季学期</p>
+                            </div>
+
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">学生信息</h3>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p class="text-gray-600"><span class="font-medium">姓名：</span>张三</p>
+                                        <p class="text-gray-600"><span class="font-medium">性别：</span>男</p>
+                                        <p class="text-gray-600"><span class="font-medium">年级：</span>大一</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-600"><span class="font-medium">班级：</span>计算机科学与技术1班</p>
+                                        <p class="text-gray-600"><span class="font-medium">出生日期：</span>2005-06-15</p>
+                                        <p class="text-gray-600"><span class="font-medium">测试日期：</span>2024-09-15</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">测试结果总览</h3>
+                                <div class="flex items-center justify-center mb-4">
+                                    <div class="relative w-40 h-40">
+                                        <canvas id="reportScoreChart"></canvas>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <div class="text-center">
+                                                <p class="text-3xl font-bold text-primary">85</p>
+                                                <p class="text-sm text-gray-600">良好</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 text-center">您的体质健康测试总得分为85分，等级为良好。</p>
+                            </div>
+
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">各项指标得分</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead>
+                                            <tr>
+                                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">测试项目</th>
+                                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">测试成绩</th>
+                                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">得分</th>
+                                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">等级</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">体重指数(BMI)</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">22.5</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">90</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">优秀</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">肺活量</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">4500 ml</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">85</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">良好</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">50米跑</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">7.2 秒</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">80</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">良好</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">立定跳远</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">220 cm</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">75</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">良好</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">坐位体前屈</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">12.5 cm</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">70</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">及格</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">引体向上</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">8 次</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">80</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">良好</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">1000米跑</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">4'30"</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">90</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">优秀</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">改进建议</h3>
+                                <div class="bg-blue-50 border-l-4 border-primary p-4">
+                                    <p class="text-gray-700 mb-2">根据您的测试结果，建议您在以下方面加强锻炼：</p>
+                                    <ul class="list-disc pl-6 space-y-1 text-gray-700">
+                                        <li>坐位体前屈成绩较弱，建议每天进行10-15分钟的柔韧性练习，如压腿、下腰等。</li>
+                                        <li>立定跳远成绩有待提高，可以通过深蹲、蛙跳等力量训练增强下肢力量。</li>
+                                        <li>肺活量可以通过游泳、长跑等有氧运动进一步提升。</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-sm text-gray-500">
+                                <p>报告生成时间：2024-11-27 10:30:45</p>
+                                <p>报告编号：FH-20241127-001</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 设置页面 -->
+                <div id="settings-page" class="page hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">系统设置</h2>
+                        <p class="text-gray-600">配置系统参数和管理数据</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">基本设置</h3>
+
+                            <div class="mb-4">
+                                <label for="school-name" class="block text-sm font-medium text-gray-700 mb-1">学校名称</label>
+                                <input type="text" id="school-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" value="示例学校">
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="academic-year" class="block text-sm font-medium text-gray-700 mb-1">学年</label>
+                                <select id="academic-year" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="2024-2025" selected>2024-2025</option>
+                                    <option value="2023-2024">2023-2024</option>
+                                    <option value="2022-2023">2022-2023</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="semester" class="block text-sm font-medium text-gray-700 mb-1">学期</label>
+                                <select id="semester" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="autumn" selected>秋季</option>
+                                    <option value="spring">春季</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="standard-version" class="block text-sm font-medium text-gray-700 mb-1">评分标准版本</label>
+                                <select id="standard-version" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="2024" selected>2024版</option>
+                                    <option value="2014">2014版</option>
+                                </select>
+                            </div>
+
+                            <button type="button" class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                                保存设置
+                            </button>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">数据管理</h3>
+
+                            <div class="space-y-4">
+                                <div class="p-4 border border-gray-200 rounded-lg">
+                                    <h4 class="font-medium text-gray-800 mb-2">数据导入</h4>
+                                    <p class="text-sm text-gray-600 mb-3">导入学生信息和测试数据</p>
+                                    <button type="button" class="w-full px-4 py-2 bg-white border border-primary text-primary rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <i class="fa fa-upload mr-2"></i>导入数据
+                                    </button>
+                                </div>
+
+                                <div class="p-4 border border-gray-200 rounded-lg">
+                                    <h4 class="font-medium text-gray-800 mb-2">数据导出</h4>
+                                    <p class="text-sm text-gray-600 mb-3">导出学生信息和测试数据</p>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" class="px-4 py-2 bg-white border border-primary text-primary rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            <i class="fa fa-download mr-2"></i>Excel
+                                        </button>
+                                        <button type="button" class="px-4 py-2 bg-white border border-primary text-primary rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            <i class="fa fa-download mr-2"></i>CSV
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 border border-gray-200 rounded-lg">
+                                    <h4 class="font-medium text-gray-800 mb-2">数据备份</h4>
+                                    <p class="text-sm text-gray-600 mb-3">备份系统数据</p>
+                                    <button type="button" class="w-full px-4 py-2 bg-white border border-primary text-primary rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <i class="fa fa-database mr-2"></i>备份数据
+                                    </button>
+                                </div>
+
+                                <div class="p-4 border border-gray-200 rounded-lg">
+                                    <h4 class="font-medium text-gray-800 mb-2">数据恢复</h4>
+                                    <p class="text-sm text-gray-600 mb-3">从备份恢复系统数据</p>
+                                    <button type="button" class="w-full px-4 py-2 bg-white border border-primary text-primary rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <i class="fa fa-refresh mr-2"></i>恢复数据
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">用户管理</h3>
+
+                            <div class="mb-4">
+                                <label for="current-password" class="block text-sm font-medium text-gray-700 mb-1">当前密码</label>
+                                <input type="password" id="current-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">新密码</label>
+                                <input type="password" id="new-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">确认新密码</label>
+                                <input type="password" id="confirm-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <button type="button" class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                                修改密码
+                            </button>
+
+                            <div class="mt-6 pt-6 border-t border-gray-200">
+                                <h4 class="font-medium text-gray-800 mb-4">用户权限</h4>
+
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-700">数据录入</span>
+                                        <label class="switch">
+                                            <input type="checkbox" checked>
+                                            <span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-700">数据分析</span>
+                                        <label class="switch">
+                                            <input type="checkbox" checked>
+                                            <span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-700">报告生成</span>
+                                        <label class="switch">
+                                            <input type="checkbox" checked>
+                                            <span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-700">系统设置</span>
+                                        <label class="switch">
+                                            <input type="checkbox" checked>
+                                            <span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 页面切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('a[href^="#"]');
+            const pages = document.querySelectorAll('.page');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetPage = document.getElementById(`${targetId}-page`);
+                    
+                    if (targetPage) {
+                        // 隐藏所有页面
+                        pages.forEach(page => {
+                            page.classList.add('hidden');
+                            page.classList.remove('active');
+                        });
+                        
+                        // 显示目标页面
+                        targetPage.classList.remove('hidden');
+                        targetPage.classList.add('active');
+                        
+                        // 更新导航栏活动状态
+                        navLinks.forEach(navLink => {
+                            navLink.classList.remove('bg-white', 'bg-opacity-20');
+                            navLink.classList.add('hover:bg-white', 'hover:bg-opacity-10');
+                        });
+                        
+                        this.classList.add('bg-white', 'bg-opacity-20');
+                        this.classList.remove('hover:bg-white', 'hover:bg-opacity-10');
+                        
+                        // 移动端导航栏更新
+                        const mobileNavLinks = document.querySelectorAll('.md\\:hidden a');
+                        mobileNavLinks.forEach(mobileLink => {
+                            if (mobileLink.getAttribute('href') === `#${targetId}`) {
+                                mobileLink.classList.add('text-primary');
+                                mobileLink.classList.remove('text-gray-500');
+                            } else {
+                                mobileLink.classList.remove('text-primary');
+                                mobileLink.classList.add('text-gray-500');
+                            }
+                        });
+                    }
+                });
+            });
+
+            // 性别选择切换
+            const genderSelect = document.getElementById('student-gender');
+            const maleSpecific = document.getElementById('male-specific');
+            const femaleSpecific = document.getElementById('female-specific');
+            const maleRunning = document.getElementById('male-running');
+            const femaleRunning = document.getElementById('female-running');
+
+            if (genderSelect && maleSpecific && femaleSpecific && maleRunning && femaleRunning) {
+                genderSelect.addEventListener('change', function() {
+                    if (this.value === 'male') {
+                        maleSpecific.classList.remove('hidden');
+                        femaleSpecific.classList.add('hidden');
+                        maleRunning.classList.remove('hidden');
+                        femaleRunning.classList.add('hidden');
+                    } else if (this.value === 'female') {
+                        maleSpecific.classList.add('hidden');
+                        femaleSpecific.classList.remove('hidden');
+                        maleRunning.classList.add('hidden');
+                        femaleRunning.classList.remove('hidden');
+                    } else {
+                        maleSpecific.classList.remove('hidden');
+                        femaleSpecific.classList.add('hidden');
+                        maleRunning.classList.remove('hidden');
+                        femaleRunning.classList.add('hidden');
+                    }
+                });
+            }
+
+            // 报告类型选择切换
+            const reportTypeSelect = document.getElementById('report-type');
+            const studentSelectContainer = document.getElementById('student-select-container');
+            const classSelectContainer = document.getElementById('class-select-container');
+            const gradeSelectContainer = document.getElementById('grade-select-container');
+
+            if (reportTypeSelect && studentSelectContainer && classSelectContainer && gradeSelectContainer) {
+                reportTypeSelect.addEventListener('change', function() {
+                    if (this.value === 'individual') {
+                        studentSelectContainer.classList.remove('hidden');
+                        classSelectContainer.classList.add('hidden');
+                        gradeSelectContainer.classList.add('hidden');
+                    } else if (this.value === 'class') {
+                        studentSelectContainer.classList.add('hidden');
+                        classSelectContainer.classList.remove('hidden');
+                        gradeSelectContainer.classList.add('hidden');
+                    } else if (this.value === 'grade') {
+                        studentSelectContainer.classList.add('hidden');
+                        classSelectContainer.classList.add('hidden');
+                        gradeSelectContainer.classList.remove('hidden');
+                    }
+                });
+            }
+
+            // 保存数据按钮事件
+            const saveDataButton = document.getElementById('save-data');
+            if (saveDataButton) {
+                saveDataButton.addEventListener('click', function() {
+                    // 模拟保存数据
+                    alert('数据保存成功！');
+                    
+                    // 清空表单
+                    document.getElementById('student-form').reset();
+                    document.getElementById('fitness-form').reset();
+                });
+            }
+
+            // 应用筛选按钮事件
+            const applyFiltersButton = document.getElementById('apply-filters');
+            if (applyFiltersButton) {
+                applyFiltersButton.addEventListener('click', function() {
+                    // 模拟应用筛选
+                    alert('筛选条件已应用！');
+                    
+                    // 更新图表（实际应用中应该根据筛选条件重新加载数据并更新图表）
+                    updateCharts();
+                });
+            }
+
+            // 生成报告按钮事件
+            const generateReportButton = document.getElementById('generate-report');
+            if (generateReportButton) {
+                generateReportButton.addEventListener('click', function() {
+                    // 模拟生成报告
+                    alert('报告生成成功！');
+                });
+            }
+
+            // 初始化图表
+            initCharts();
+        });
+
+        // 初始化图表
+        function initCharts() {
+            // 评分分布图表
+            const scoreDistributionCtx = document.getElementById('scoreDistributionChart');
+            if (scoreDistributionCtx) {
+                new Chart(scoreDistributionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['优秀', '良好', '及格', '不及格'],
+                        datasets: [{
+                            label: '学生人数',
+                            data: [356, 523, 287, 82],
+                            backgroundColor: [
+                                'rgba(76, 175, 80, 0.7)',
+                                'rgba(30, 136, 229, 0.7)',
+                                'rgba(255, 152, 0, 0.7)',
+                                'rgba(244, 67, 54, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(30, 136, 229, 1)',
+                                'rgba(255, 152, 0, 1)',
+                                'rgba(244, 67, 54, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 指标完成情况图表
+            const indicatorCompletionCtx = document.getElementById('indicatorCompletionChart');
+            if (indicatorCompletionCtx) {
+                new Chart(indicatorCompletionCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['身高体重', '肺活量', '50米跑', '立定跳远', '坐位体前屈', '引体向上/仰卧起坐', '耐力跑'],
+                        datasets: [{
+                            label: '完成率',
+                            data: [98, 95, 92, 94, 88, 90, 93],
+                            backgroundColor: 'rgba(30, 136, 229, 0.2)',
+                            borderColor: 'rgba(30, 136, 229, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(30, 136, 229, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 健康趋势图表
+            const healthTrendCtx = document.getElementById('healthTrendChart');
+            if (healthTrendCtx) {
+                new Chart(healthTrendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['2023春季', '2023秋季', '2024春季', '2024秋季'],
+                        datasets: [{
+                            label: '优秀率',
+                            data: [22.5, 24.8, 26.3, 28.5],
+                            borderColor: 'rgba(76, 175, 80, 1)',
+                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: '及格率',
+                            data: [88.2, 89.5, 91.2, 92.8],
+                            borderColor: 'rgba(30, 136, 229, 1)',
+                            backgroundColor: 'rgba(30, 136, 229, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            // BMI分布图表
+            const bmiDistributionCtx = document.getElementById('bmiDistributionChart');
+            if (bmiDistributionCtx) {
+                new Chart(bmiDistributionCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['正常', '低体重', '超重', '肥胖'],
+                        datasets: [{
+                            data: [68.5, 12.2, 6.5, 12.8],
+                            backgroundColor: [
+                                'rgba(76, 175, 80, 0.7)',
+                                'rgba(30, 136, 229, 0.7)',
+                                'rgba(255, 152, 0, 0.7)',
+                                'rgba(244, 67, 54, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(30, 136, 229, 1)',
+                                'rgba(255, 152, 0, 1)',
+                                'rgba(244, 67, 54, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 平均分图表
+            const averageScoresCtx = document.getElementById('averageScoresChart');
+            if (averageScoresCtx) {
+                new Chart(averageScoresCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['身高体重', '肺活量', '50米跑', '立定跳远', '坐位体前屈', '引体向上/仰卧起坐', '耐力跑'],
+                        datasets: [{
+                            label: '平均分',
+                            data: [85, 78, 82, 76, 72, 75, 80],
+                            backgroundColor: 'rgba(30, 136, 229, 0.7)',
+                            borderColor: 'rgba(30, 136, 229, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 性别分布图表
+            const genderDistributionCtx = document.getElementById('genderDistributionChart');
+            if (genderDistributionCtx) {
+                new Chart(genderDistributionCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['男生', '女生'],
+                        datasets: [{
+                            data: [658, 590],
+                            backgroundColor: [
+                                'rgba(30, 136, 229, 0.7)',
+                                'rgba(244, 143, 177, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(30, 136, 229, 1)',
+                                'rgba(244, 143, 177, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // BMI分类图表
+            const bmiCategoryCtx = document.getElementById('bmiCategoryChart');
+            if (bmiCategoryCtx) {
+                new Chart(bmiCategoryCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['正常', '低体重', '超重', '肥胖'],
+                        datasets: [{
+                            label: '男生',
+                            data: [432, 85, 42, 99],
+                            backgroundColor: 'rgba(30, 136, 229, 0.7)',
+                            borderColor: 'rgba(30, 136, 229, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: '女生',
+                            data: [318, 45, 31, 56],
+                            backgroundColor: 'rgba(244, 143, 177, 0.7)',
+                            borderColor: 'rgba(244, 143, 177, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 评分等级分布图表
+            const gradeDistributionCtx = document.getElementById('gradeDistributionChart');
+            if (gradeDistributionCtx) {
+                new Chart(gradeDistributionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['优秀', '良好', '及格', '不及格'],
+                        datasets: [{
+                            label: '男生',
+                            data: [198, 285, 145, 30],
+                            backgroundColor: 'rgba(30, 136, 229, 0.7)',
+                            borderColor: 'rgba(30, 136, 229, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: '女生',
+                            data: [158, 238, 142, 52],
+                            backgroundColor: 'rgba(244, 143, 177, 0.7)',
+                            borderColor: 'rgba(244, 143, 177, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 报告评分图表
+            const reportScoreCtx = document.getElementById('reportScoreChart');
+            if (reportScoreCtx) {
+                new Chart(reportScoreCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['得分', '满分'],
+                        datasets: [{
+                            data: [85, 15],
+                            backgroundColor: [
+                                'rgba(30, 136, 229, 0.7)',
+                                'rgba(220, 220, 220, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(30, 136, 229, 1)',
+                                'rgba(220, 220, 220, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '75%',
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // 更新图表（模拟数据）
+        function updateCharts() {
+            // 实际应用中应该根据筛选条件重新加载数据并更新图表
+            console.log('更新图表数据');
+        }
+
+        // BMI计算函数
+        function calculateBMI(height, weight) {
+            // 将身高从厘米转换为米
+            const heightInMeters = height / 100;
+            // 计算BMI
+            const bmi = weight / (heightInMeters * heightInMeters);
+            // 保留一位小数
+            return Math.round(bmi * 10) / 10;
+        }
+
+        // BMI分类函数
+        function getBMICategory(bmi, age, gender) {
+            // 根据年龄和性别获取BMI分类
+            // 这里简化处理，实际应用中应该根据《学龄儿童青少年超重与肥胖筛查》标准进行分类
+            if (bmi < 18.5) {
+                return '低体重';
+            } else if (bmi < 24) {
+                return '正常';
+            } else if (bmi < 28) {
+                return '超重';
+            } else {
+                return '肥胖';
+            }
+        }
+
+        // 评分计算函数
+        function calculateScore(indicator, value, gender, grade) {
+            // 根据指标、数值、性别和年级计算得分
+            // 实际应用中应该根据《国家学生体质健康标准》进行计算
+            // 这里简化处理，返回一个随机得分
+            return Math.floor(Math.random() * 41) + 60; // 60-100之间的随机数
+        }
+
+        // 等级评定函数
+        function getGrade(score) {
+            if (score >= 90) {
+                return '优秀';
+            } else if (score >= 80) {
+                return '良好';
+            } else if (score >= 60) {
+                return '及格';
+            } else {
+                return '不及格';
+            }
+        }
+    </script>
+</body>
+</html>
